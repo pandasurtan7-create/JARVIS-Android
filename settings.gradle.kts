@@ -12,6 +12,6 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-
-rootProject.name = "openwakeword-android"
+rootProject.name = "JARVIS-Android"
 include(":openwakeword")
+include(":app")
