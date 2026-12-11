@@ -1,4 +1,4 @@
-name: JARVIS Android Build
+name: JARVIS Android APK Build
 
 on:
   workflow_dispatch:
@@ -21,11 +21,16 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
+        with:
+          packages: ''
 
-      - name: Install SDK
-        run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
+      - name: Install Android SDK Packages
+        run: sdkmanager --install 'platform-tools' 'platforms;android-35' 'build-tools;34.0.0'
 
-      - name: Build APK
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build JARVIS APK
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug
