@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.os.Build;
 import android.Manifest;
 import android.content.Intent;
+import android.net.Uri;
 import android.content.pm.PackageManager;
 import android.speech.*;
 import android.speech.tts.TextToSpeech;
@@ -217,6 +218,33 @@ public class MainActivity extends Activity {
 
                     if (results != null && !results.isEmpty()) {
                         String spokenText = results.get(0);
+
+                        String command = spokenText.toLowerCase(Locale.ROOT);
+
+                        if (command.contains("youtube") ||
+                            command.contains("यूट्यूब")) {
+                            try {
+                                Intent yt = getPackageManager()
+                                    .getLaunchIntentForPackage("com.google.android.youtube");
+
+                                if (yt != null) {
+                                    startActivity(yt);
+                                } else {
+                                    startActivity(new Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://www.youtube.com")
+                                    ));
+                                }
+
+                                speak("जी Boss, YouTube खोल रहा हूँ।");
+                                status.setText("Opening YouTube...");
+                            } catch (Exception e) {
+                                status.setText("YouTube open failed");
+                            }
+
+                            destroyRecognizer();
+                            return;
+                        }
                         status.setText("आपने कहा: " + spokenText);
                         speak("जी Boss, आपने कहा: " + spokenText);
                     } else {
