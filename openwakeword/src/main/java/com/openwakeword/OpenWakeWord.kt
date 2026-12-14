@@ -276,12 +276,18 @@ class OpenWakeWord private constructor(
 
     private fun initAudioRecord(): Boolean {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
-            != PackageManager.PERMISSION_GRANTED) return false
+            != PackageManager.PERMISSION_GRANTED) {
+            Log.e(TAG, "RECORD_AUDIO permission NOT GRANTED")
+            return false
+        }
 
         val bufferSize = AudioRecord.getMinBufferSize(
             SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
         )
-        if (bufferSize == AudioRecord.ERROR || bufferSize == AudioRecord.ERROR_BAD_VALUE) return false
+        if (bufferSize == AudioRecord.ERROR || bufferSize == AudioRecord.ERROR_BAD_VALUE) {
+            Log.e(TAG, "Invalid microphone buffer size: $bufferSize")
+            return false
+        }
 
         return try {
             audioRecord = AudioRecord(
@@ -291,7 +297,9 @@ class OpenWakeWord private constructor(
                 AudioFormat.ENCODING_PCM_16BIT,
                 bufferSize.coerceAtLeast(FRAME_SAMPLES * 4)
             )
-            audioRecord?.state == AudioRecord.STATE_INITIALIZED
+            (audioRecord?.state == AudioRecord.STATE_INITIALIZED).also {
+                Log.i(TAG, "AudioRecord initialized: $it")
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to create AudioRecord", e)
             false
