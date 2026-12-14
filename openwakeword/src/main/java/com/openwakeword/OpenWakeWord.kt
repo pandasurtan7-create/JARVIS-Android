@@ -187,6 +187,8 @@ class OpenWakeWord private constructor(
                 Log.e(TAG, "Error in processing thread", e)
             } finally {
                 releaseAudioRecord()
+                isRunning = false
+                Log.i(TAG, "Wake-word processing thread stopped")
             }
         }, "OpenWakeWord")
         processingThread?.start()
@@ -307,7 +309,15 @@ class OpenWakeWord private constructor(
     // ------------------------------------------------------------------
 
     private fun audioLoop() {
-        audioRecord?.startRecording() ?: return
+        audioRecord?.startRecording() ?: run {
+            Log.e(TAG, "AudioRecord is null")
+            return
+        }
+        if (audioRecord?.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
+            Log.e(TAG, "AudioRecord failed to enter recording state")
+            return
+        }
+        Log.i(TAG, "Microphone recording started")
         val frame = ShortArray(FRAME_SAMPLES)
 
         while (isRunning) {
