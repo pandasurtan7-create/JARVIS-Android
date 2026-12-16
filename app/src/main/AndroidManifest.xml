@@ -14,7 +14,7 @@
     <application
         android:allowBackup="false"
         android:usesCleartextTraffic="true"
-        android:label="JARVIS Assistant"
+        android:label="JARVIS"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
         <activity
