@@ -8,8 +8,13 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceError;
 import android.widget.Toast;
+import android.graphics.Color;
+import android.util.Log;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -19,26 +24,43 @@ public class MainActivity extends Activity {
         super.onCreate(state);
 
         webView = new WebView(this);
+        webView.setBackgroundColor(Color.BLACK);
+
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        webView.setWebViewClient(new WebViewClient());
+        settings.setDatabaseEnabled(true);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+
+        webView.setWebChromeClient(new WebChromeClient());
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                Toast.makeText(MainActivity.this, "JARVIS Dashboard Loaded", Toast.LENGTH_SHORT).show();
+                Log.d("JARVIS_WEB", "Loaded: " + url);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    String msg = error.getDescription().toString();
+                    Toast.makeText(MainActivity.this, "Dashboard Error: " + msg, Toast.LENGTH_LONG).show();
+                    Log.e("JARVIS_WEB", msg);
+                }
+            }
+        });
+
         setContentView(webView);
         webView.loadUrl("http://127.0.0.1:5001/");
 
         if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(
-                new String[]{Manifest.permission.POST_NOTIFICATIONS}, 102
-            );
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 102);
         }
 
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
-            != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(
-                new String[]{Manifest.permission.RECORD_AUDIO}, 101
-            );
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 101);
         } else {
             startJarvisService();
         }
@@ -49,25 +71,17 @@ public class MainActivity extends Activity {
             Intent service = new Intent(this, MicService.class);
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(service);
             else startService(service);
-            Toast.makeText(this, "JARVIS Voice Started", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
-            Toast.makeText(this, "Voice Service Error: " + e.getMessage(),
-                Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Voice Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
     @Override
-    public void onRequestPermissionsResult(
-        int requestCode, String[] permissions, int[] results) {
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode == 101) {
-            if (results.length > 0 &&
-                results[0] == PackageManager.PERMISSION_GRANTED) {
-                startJarvisService();
-            } else {
-                Toast.makeText(this, "Microphone permission जरूरी है",
-                    Toast.LENGTH_LONG).show();
-            }
+        if (requestCode == 101 && results.length > 0 &&
+            results[0] == PackageManager.PERMISSION_GRANTED) {
+            startJarvisService();
         }
     }
 
