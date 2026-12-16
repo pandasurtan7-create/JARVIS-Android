@@ -71,6 +71,7 @@ public class MicService extends Service {
                     .build();
             }
             listening = true;
+            updateStatus("Hey Jarvis सुन रहा हूँ");
             detector.start(score -> {
                 if (!running || !listening) return;
                 listening = false;
