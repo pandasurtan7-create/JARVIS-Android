@@ -32,7 +32,26 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final android.webkit.PermissionRequest request) {
+                runOnUiThread(() -> {
+                    String origin = request.getOrigin().toString();
+                    boolean trusted = origin.startsWith("http://127.0.0.1:5001");
+                    boolean micAllowed = checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                            == PackageManager.PERMISSION_GRANTED;
+                    if (trusted && micAllowed) {
+                        request.grant(new String[]{
+                            android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE
+                        });
+                        Log.d("JARVIS_WEB", "WebView microphone permission granted");
+                    } else {
+                        request.deny();
+                        Log.e("JARVIS_WEB", "WebView microphone permission denied: " + origin);
+                    }
+                });
+            }
+        });
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
